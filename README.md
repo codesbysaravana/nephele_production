@@ -1,54 +1,58 @@
-# Nephele: AI College Placement Companion
+<p align="center">
+  <img src="docs/assets/landing-desktop.png" alt="Nephele landing page with the robot mascot and a Start a conversation button" width="100%">
+</p>
 
-Nephele is a real-time **voice AI companion** built to guide students through their college placement journey. Ask her about interview prep, resume tips, company insights, or anything placement-related — she listens, thinks, and talks back in real-time.
+<h1 align="center">Nephele</h1>
 
-Built by **The Cloud PeP Students** — Tech Leads: **Saravana & Joshua**
+<p align="center">
+  A real-time voice assistant for college placement prep.<br>
+  Talk through interviews and resumes; she answers out loud, and you can interrupt her.
+</p>
 
----
+<p align="center">
+  <a href="https://nephele-production.vercel.app/">Live app</a> &nbsp;|&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;|&nbsp;
+  <a href="#what-i-built">What I built</a> &nbsp;|&nbsp;
+  <a href="#run-it-locally">Run it locally</a> &nbsp;|&nbsp;
+  <a href="#known-issues">Known issues</a>
+</p>
 
-## What is Nephele?
+<p align="center">
+  <img alt="Python FastAPI" src="https://img.shields.io/badge/FastAPI-Python-009688?style=flat-square&logo=fastapi">
+  <img alt="React 19 + Vite" src="https://img.shields.io/badge/React%2019-Vite-61DAFB?style=flat-square&logo=react">
+  <img alt="AssemblyAI" src="https://img.shields.io/badge/STT-AssemblyAI-1f6feb?style=flat-square">
+  <img alt="GPT-4o-mini" src="https://img.shields.io/badge/LLM-GPT--4o--mini-412991?style=flat-square">
+  <img alt="Deepgram Aura" src="https://img.shields.io/badge/TTS-Deepgram%20Aura-13ef93?style=flat-square">
+</p>
 
-Nephele is a **real-time conversational voice assistant** designed for college placement support. Students speak naturally, and Nephele responds as a knowledgeable, always-available placement companion — with streamed speech recognition, streamed LLM responses, and streamed TTS audio. Actual latency depends on the network and providers.
+Nephele is a voice assistant built for students at my college. You open the page, press **Start a conversation**, and talk. Speech is transcribed as you speak, the answer streams back from the language model, and each sentence is turned into audio as soon as it is complete, so she starts talking before the full reply exists.
 
----
+Joshua and I co-led the project with the rest of the Cloud PeP student team.
 
-## Architecture
+## Status
 
-```
-┌──────────────────────────────────────────┐
-│           FRONTEND  (React + Vite)        │
-│                                          │
-│   App.tsx                                │
-│   └── VoiceOverlay.tsx                   │
-│       ├── Captures mic audio (PCM 16kHz) │
-│       ├── Streams audio over WebSocket   │
-│       ├── Receives & plays TTS audio     │
-│       └── Renders live transcript        │
-└──────────────────┬───────────────────────┘
-                   │  WebSocket  /ws/voice
-                   ▼
-┌──────────────────────────────────────────┐
-│           BACKEND  (FastAPI)              │
-│                                          │
-│   main.py                                │
-│   └── routes/voice_routes.py             │
-│       ├── AssemblyAI Universal (STT)     │
-│       ├── OpenAI GPT-4o-mini (LLM)       │
-│       └── Deepgram Aura TTS             │
-└───────┬───────────┬──────────────────────┘
-        │           │              │
-        ▼           ▼              ▼
-  AssemblyAI   OpenAI API    Deepgram API
-  (STT)        (GPT-4o-mini) (TTS only)
-```
+- **Live:** frontend on Vercel at [nephele-production.vercel.app](https://nephele-production.vercel.app/), backend on Railway.
+- **Open endpoint.** The voice WebSocket has an origin check but no sign-in and no usage quota, and it calls paid providers. See [Known issues](#known-issues).
+- Deployment details and the history of the October 2026 provider and host change are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-The backend runs on **Railway**; the frontend is on **Vercel** and connects to it
-over a secure WebSocket. (The backend previously ran on Render — see
-"What changed in October 2026" below.)
+<table>
+  <tr>
+    <td width="68%"><img src="docs/assets/landing-desktop.png" alt="Desktop view"></td>
+    <td width="32%"><img src="docs/assets/landing-mobile.png" alt="Mobile view"></td>
+  </tr>
+</table>
 
----
+## What I built
 
-## Voice Flow
+My part of the voice pipeline, in `backend/routes/voice_routes.py` and `frontend/src/components/VoiceOverlay.tsx`:
+
+- **Streaming speech-to-text and text-to-speech** over a single WebSocket, with a defined message protocol (`ready`, `user_text`, `text`, `interrupted`, `audio_complete`, `error`, `close`).
+- **Barge-in.** Speaking while Nephele talks interrupts the current reply and stops playback.
+- **A fix for a TTS cancellation race.** Cancel checks never ran while the TTS stream was awaiting the network, so an interrupted reply could keep going. The cancellation now happens while the request is awaited.
+- **The October 2026 move** from Deepgram to AssemblyAI for speech-to-text, and from Render to Railway for the backend.
+- Reliability fixes on the frontend: the mic starts only when you press the button, a hosted page never silently falls back to `localhost`, and ending the call stops all mic tracks.
+
+## How it works
 
 ```mermaid
 sequenceDiagram
@@ -56,93 +60,65 @@ sequenceDiagram
     participant Browser
     participant FastAPI
     participant AssemblyAI
-    participant GPT4o
-    participant TTS
+    participant GPT4o as GPT-4o-mini
+    participant TTS as Deepgram Aura
 
     Student->>Browser: Speaks into mic
-    loop PCM chunks (linear16 @ 16kHz)
+    loop PCM chunks (16 kHz)
         Browser->>FastAPI: WebSocket audio bytes
         FastAPI->>AssemblyAI: Forward audio
     end
-
-    Note over AssemblyAI: End-of-turn detection
-    AssemblyAI-->>FastAPI: Final transcript
-
-    FastAPI->>GPT4o: Transcript + conversation history
+    AssemblyAI-->>FastAPI: Final transcript (end of turn)
+    FastAPI->>GPT4o: Transcript + bounded history
     loop Token streaming
-        GPT4o-->>FastAPI: Streamed tokens
-        Note over FastAPI: Buffer until sentence boundary
-        FastAPI->>TTS: Complete sentence (POST /speak)
-        TTS-->>FastAPI: linear16 audio @ 24kHz
+        GPT4o-->>FastAPI: Tokens
+        Note over FastAPI: Buffer to a sentence boundary
+        FastAPI->>TTS: One sentence
+        TTS-->>FastAPI: PCM audio (24 kHz)
         FastAPI-->>Browser: Audio bytes over WebSocket
     end
-
-    alt close_connection tool called
-        GPT4o-->>FastAPI: tool_call(close_connection)
-        FastAPI-->>Browser: {"type": "close"}
-    end
-
     Browser-->>Student: Nephele speaks
 ```
 
----
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite, TypeScript, PCM capture and playback in the browser |
+| Backend | FastAPI, one WebSocket at `/ws/voice` |
+| Speech-to-text | AssemblyAI Universal-Streaming |
+| Language model | OpenAI GPT-4o-mini, streaming, with a `close_connection` tool |
+| Text-to-speech | Deepgram Aura, one request per sentence |
 
-## Project Structure
+Conversation history lives in memory for the length of the connection and is bounded. Nothing is written to a database. Calls stop after 15 minutes.
+
+<details>
+<summary><b>Repository structure</b></summary>
 
 ```
-production/
+nephele_production/
 ├── backend/
-│   ├── main.py                  # FastAPI app entry point, CORS, router registration
-│   ├── requirements.txt         # Python dependencies
-│   └── routes/
-│       └── voice_routes.py      # WebSocket /ws/voice — STT → LLM → TTS pipeline
-│
-└── frontend/
-    ├── index.html               # App entry point
-    └── src/
-        ├── App.tsx              # Root component — renders VoiceOverlay
-        ├── config.ts            # WS_BASE_URL and environment config
-        ├── components/
-        │   └── VoiceOverlay.tsx # Full voice UI: mic capture, WS, PCM playback
-        └── pages/               # Additional pages (if any)
+│   ├── main.py              # FastAPI app, CORS, health check
+│   ├── routes/voice_routes.py   # /ws/voice: STT -> LLM -> TTS
+│   └── tests/test_voice.py
+├── frontend/
+│   └── src/
+│       ├── App.tsx
+│       ├── config.ts        # backend URL handling
+│       └── components/VoiceOverlay.tsx
+└── docs/
+    ├── DEPLOYMENT.md
+    └── assets/
 ```
+</details>
 
----
+## Run it locally
 
-## Technology Stack
-
-| Layer    | Technology                     | Role                                     |
-|----------|--------------------------------|------------------------------------------|
-| Frontend | React 19, Vite 8, TypeScript     | UI, mic capture, PCM audio playback      |
-| Backend  | Python FastAPI (ASGI)          | WebSocket server, pipeline orchestration |
-| STT      | AssemblyAI Universal-Streaming (WebSocket) | Real-time speech-to-text with turn detection |
-| LLM      | OpenAI GPT-4o-mini (streaming) | Conversational AI with function calling  |
-| TTS      | Deepgram Aura Asteria (HTTP)   | Sentence-level text-to-speech            |
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.10+ (3.11+ recommended)
-- Node.js 22.12+
-- OpenAI API Key
-- AssemblyAI API Key (STT)
-- Deepgram API Key (TTS)
-
-
-### Local setup
+You need Python 3.10+, Node 22.12+, and keys for OpenAI, AssemblyAI and Deepgram.
 
 ```sh
-# From the repository root. Never commit real .env files.
-python3 -m venv .venv
-. .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -r backend/requirements.txt
-cp backend/.env.example backend/.env
-# Fill OPENAI_API_KEY, ASSEMBLYAI_API_KEY and DEEPGRAM_API_KEY in backend/.env locally.
-cd backend
-uvicorn main:app --host 0.0.0.0 --port 8000
+cp backend/.env.example backend/.env   # add your three keys; never commit it
+cd backend && uvicorn main:app --port 8000
 ```
 
 In a second terminal:
@@ -154,118 +130,24 @@ cp .env.example .env
 npm run dev
 ```
 
-Open `http://localhost:5173`. Click **Start a conversation** and grant microphone
-access. The microphone does not start automatically on page load. The blue robot artwork is
-used as the responsive hero; the existing green-face video remains available under
-"View Nephele's original animation" without autoplay or cropping. The previous
-always-on browser wake-word listener has been removed: browser speech recognition
-was inconsistent and could keep asking for microphone access after a call ended.
-End the conversation to stop all microphone tracks and scheduled playback. Chrome
-or Edge on HTTPS (or localhost) is recommended; other browsers need MediaDevices,
-AudioWorklet and WebSocket support.
+Open `http://localhost:5173`, press **Start a conversation** and allow the microphone. `GET /health` works without keys and reports `voice_configured: false` until all three are set.
 
-`GET /health` starts without provider keys and reports `voice_configured: false`
-until all three are set. This reports configuration presence, not valid credentials or
-provider availability. A voice call without keys returns an actionable error rather
-than crashing the app at import time. Provider failures are shown in the UI.
-
-### Existing Railway and Vercel setup
-
-There are no checked-in `railway.json` or `vercel.json` files. Verify the
-following **before merging**:
-
-| Service | Required setting |
-| --- | --- |
-| Railway | Start `uvicorn main:app --host 0.0.0.0 --port $PORT` |
-| Railway | `OPENAI_API_KEY`, `ASSEMBLYAI_API_KEY` and `DEEPGRAM_API_KEY` set privately |
-| Railway | `ALLOWED_ORIGINS` contains the exact Vercel/custom frontend origin(s), comma-separated, without trailing slashes |
-| Railway | Health path `/health`; WebSocket connections supported |
-| Vercel | Root directory `frontend`; build `npm run build`; output `dist`; Node 22.12+ |
-| Vercel | Public build variable `VITE_WS_URL=https://YOUR-BACKEND.up.railway.app` |
-
-`VITE_WS_URL` is an origin (optionally a base path), **not** `/ws/voice`. HTTP(S)
-origins are converted to WS(S). A hosted frontend will not silently connect to
-`localhost`. HTTPS pages reject an insecure backend. Vite substitutes variables at
-build time, so changing this value requires a rebuild. Never put provider secrets
-in a `VITE_` variable. Both preview and production frontend origins must be allowed
-explicitly on the backend if you want voice to work on both.
-
-**Verification boundary:** a clean install, production frontend build, lint, unit
-regressions, mocked browser voice flows and local keyless backend startup can be
-tested without credentials. They do not prove a paid AssemblyAI/Deepgram/OpenAI voice call,
-Railway cold-start behavior, or current deployed dashboard values. A first request
-to a sleeping service may time out; retry once it is awake.
-
-### Tests
+## Testing
 
 ```sh
-cd frontend
-npm ci
-npm run build
-npm run lint
-npm test
-npm audit
-
-cd ../backend
-python -m unittest discover -s tests -v
+cd frontend && npm ci && npm run build && npm run lint && npm test && npm audit
+cd ../backend && python -m unittest discover -s tests -v
 ```
 
-Optional Chromium browser regression (no paid API calls):
+The tests cover URL validation, PCM sample rates, missing keys, origin checks, cancellation while awaiting speech, provider failures and history limits. Mocked browser tests cover desktop and mobile layouts, mic capture, reconnect and denied permission. None of them place a real call to the providers, so a live voice call, Railway cold starts and provider behavior are not covered by tests.
 
-```sh
-# From frontend/, install Playwright outside the app dependency tree, for example:
-npm install --prefix /tmp/nephele-browser playwright
-PLAYWRIGHT_MODULE=/tmp/nephele-browser/node_modules/playwright/index.mjs node tests/browser.mjs
-# CHROME_PATH can override /usr/bin/google-chrome.
-```
+## Known issues
 
-The tests cover production URL validation, PCM sample rates and odd byte splits,
-missing provider keys, origin checks, cancellation while awaiting speech,
-provider failures and history bounds. Browser regressions cover desktop/mobile,
-mocked microphone capture, streamed messages/audio, reconnect, errors and denied
-microphone permission. They do not send speech to external providers.
+1. **No authentication or quota on `/ws/voice`.** The origin check is not access control. Anyone who can reach the endpoint can spend provider credits.
+2. The first request after the Railway service sleeps can time out. Retry once.
+3. `backend/seed_db.py` is a legacy script for a module that no longer exists. It is unused and should not be run.
+4. Voice quality and latency depend on the network and the three providers. I have not published latency numbers because I have not measured them.
 
-### Voice protocol and operational limits
+## License
 
-The endpoint stays `/ws/voice`. The server sends `ready` after speech recognition
-connects; only then does the frontend forward PCM. JSON events include `user_text`,
-`text`, `interrupted`, `audio_complete`, `error`, and `close`. Binary audio is
-headerless 24kHz mono signed little-endian PCM; capture is resampled to 16kHz.
-Speech-start events interrupt the previous response. AssemblyAI detects the end of
-each turn and returns the finalized utterance.
-
-Conversation text stays in connection-local memory with a bounded history; neither
-this app nor its UI writes transcripts to a database or local storage. External
-providers process speech/text under their own policies. Do not share sensitive
-information. Calls stop after 15 minutes and may be restarted.
-
-Origin validation is **not authentication or a spending quota**. This remains an
-unauthenticated voice endpoint with billable external providers. Before broad public
-release, choose authentication/rate limits and provider budgets with the owner.
-No authentication system, billing settings, or deployment is added by this cleanup.
-`backend/seed_db.py` is an unrelated legacy attendance script referring to a missing
-module; it is not used by the voice service and should not be run.
-
----
-
-## What changed in October 2026
-
-**Speech-to-text moved from Deepgram to AssemblyAI, and the backend moved from
-Render to Railway.** Around October 16, Deepgram's streaming endpoint stopped
-returning transcripts for traffic sent from Render's and Railway's networks:
-speech-start events still arrived, but no transcription results ever came back,
-while the identical audio, key and parameters transcribed normally from other
-networks. Text-to-speech over Deepgram's HTTPS API is unaffected, so Nephele's
-voice output still uses Deepgram Aura.
-
-The current production setup:
-
-- **Frontend:** Vercel, unchanged. It only needs `VITE_WS_URL` pointing at the
-  Railway backend origin (a rebuild is required after changing it).
-- **Backend:** Railway, running the same FastAPI app from this repository.
-- **STT:** AssemblyAI Universal-Streaming (`ASSEMBLYAI_API_KEY`).
-- **LLM:** OpenAI GPT-4o-mini (`OPENAI_API_KEY`), unchanged.
-- **TTS:** Deepgram Aura Asteria (`DEEPGRAM_API_KEY`), unchanged.
-
-The WebSocket protocol between the frontend and backend (`/ws/voice`) is
-unchanged, so no frontend code change was needed for the switch.
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Saravana Priyan C.
