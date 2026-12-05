@@ -2,7 +2,7 @@
   max-width: 1440px;
   margin: auto;
   padding: 0 5.5%;
-  background: radial-gradient(ellipse at 12% 45%, #222b1d66, transparent 55%);
+  background: radial-gradient(ellipse at 12% 45%, #12303666, transparent 55%);
 }
 .site-header {
   height: 96px;
@@ -25,13 +25,13 @@
   border-radius: 50%;
 }
 .wordmark-dot {
-  color: #c6d4ab;
+  color: #9dd7e2;
 }
 .header-caption,
 .eyebrow {
   font-size: 10px;
   letter-spacing: 2.2px;
-  color: #b4bca9;
+  color: #a2bdc3;
   font-weight: 600;
 }
 .main-layout {
@@ -52,7 +52,7 @@
   position: absolute;
   width: 112%;
   height: 90%;
-  border: 1px solid #b3c28e12;
+  border: 1px solid #7cc5d412;
   border-radius: 48%;
   left: -6%;
   top: 2%;
@@ -65,8 +65,8 @@
   aspect-ratio: 4/5;
   max-height: 620px;
   overflow: hidden;
-  background: #1d221b;
-  border: 1px solid #c6d4ab20;
+  background: #152528;
+  border: 1px solid #9dd7e220;
   border-radius: 180px 180px 26px 26px;
 }
 .video-frame .companion-art {
@@ -78,7 +78,7 @@
 .video-shade {
   position: absolute;
   inset: 35% 0 0;
-  background: linear-gradient(transparent, #101710e8);
+  background: linear-gradient(transparent, #0a1a1de8);
 }
 .companion-caption {
   position: absolute;
@@ -95,7 +95,7 @@
 }
 .companion-caption p {
   font-size: 13px;
-  color: #c7cebf;
+  color: #bacfd3;
   line-height: 1.6;
 }
 .companion-tags {
@@ -109,9 +109,9 @@
   font-size: 10px;
   letter-spacing: 0.2px;
   padding: 8px 12px;
-  border: 1px solid #c6d4ab24;
+  border: 1px solid #9dd7e224;
   border-radius: 30px;
-  color: #bcc5b1;
+  color: #aac6cc;
 }
 .conversation {
   max-width: 560px;
@@ -123,15 +123,15 @@
   gap: 8px;
   font-size: 11px;
   letter-spacing: 0.4px;
-  color: #c4cdb7;
+  color: #afced5;
   margin-bottom: 22px;
 }
 .status-dot {
   width: 6px;
   height: 6px;
-  background: #b7cd91;
+  background: #7fcfdf;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #b7cd9110;
+  box-shadow: 0 0 0 4px #7fcfdf10;
 }
 .state-error .status-dot {
   background: #e5a69b;
@@ -147,19 +147,19 @@ h1 {
   letter-spacing: -1.7px;
 }
 h1 span {
-  color: #becbaa;
+  color: #9ecdd7;
 }
 .intro {
   font-size: 14px;
   line-height: 1.8;
-  color: #a8afa2;
+  color: #9db0b4;
   max-width: 430px;
   margin: 20px 0 28px;
 }
 .conversation-card {
-  border: 1px solid #c6d4ab24;
+  border: 1px solid #9dd7e224;
   border-radius: 20px;
-  background: linear-gradient(135deg, #22281fc7, #191f18b3);
+  background: linear-gradient(135deg, #182b2fc7, #122225b3);
   box-shadow: 0 16px 60px #00000015;
   overflow: hidden;
 }
@@ -169,7 +169,7 @@ h1 span {
   justify-content: space-between;
   gap: 10px;
   padding: 20px 24px;
-  border-bottom: 1px solid #c6d4ab14;
+  border-bottom: 1px solid #9dd7e214;
 }
 .card-heading h2 {
   font-weight: 500;
@@ -178,13 +178,13 @@ h1 span {
 .card-heading > span {
   font-size: 8px;
   letter-spacing: 1.5px;
-  color: #aeb8a0;
+  color: #98bac0;
 }
 .transcript {
   height: 185px;
   overflow: auto;
   padding: 22px 24px;
-  scrollbar-color: #637352 transparent;
+  scrollbar-color: #46757f transparent;
   scrollbar-width: thin;
   overscroll-behavior: contain;
 }
@@ -200,17 +200,17 @@ h1 span {
 .quote-mark {
   font-family: Georgia, serif;
   font-size: 48px;
-  color: #b6c99d70;
+  color: #8eccd870;
   line-height: 20px;
 }
 .empty-conversation p {
   font-size: 13px;
-  color: #d0d6c8;
+  color: #c3d7db;
   line-height: 1.5;
 }
 .empty-conversation > span:last-child {
   font-size: 11px;
-  color: #9ba58f;
+  color: #87a6ad;
   line-height: 1.6;
   max-width: 280px;
 }
@@ -221,7 +221,7 @@ h1 span {
   font-size: 9px;
   letter-spacing: 1.3px;
   text-transform: uppercase;
-  color: #bbcda4;
+  color: #96d0db;
   display: block;
   margin-bottom: 6px;
 }
@@ -233,11 +233,11 @@ h1 span {
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #dfe4d8;
+  color: #d4e5e8;
 }
 .call-controls {
   padding: 18px 24px 20px;
-  border-top: 1px solid #c6d4ab14;
+  border-top: 1px solid #9dd7e214;
   text-align: center;
 }
 .call-button {
@@ -249,8 +249,8 @@ h1 span {
   width: 100%;
   border: 1px solid transparent;
   border-radius: 12px;
-  background: #c5d5ab;
-  color: #1b2815;
+  background: #9cd8e4;
+  color: #0c2b31;
   font-size: 13px;
   font-weight: 600;
   transition:
@@ -259,7 +259,7 @@ h1 span {
   min-height: 50px;
 }
 .call-button:hover {
-  background: #d3e3b9;
+  background: #b1e2eb;
   transform: translateY(-1px);
 }
 .call-button.is-active {
@@ -279,13 +279,13 @@ h1 span {
 .mic-note {
   font-size: 10px;
   line-height: 1.6;
-  color: #a4ae98;
+  color: #90afb6;
   margin-top: 12px;
 }
 .privacy-note {
   font-size: 10px;
   line-height: 1.7;
-  color: #9ca692;
+  color: #8ba7ad;
   margin: 15px 3px 0;
   max-width: 460px;
 }
@@ -304,7 +304,7 @@ h1 span {
   min-height: 68px;
   padding: 20px 0;
   border-top: 1px solid #ffffff10;
-  color: #95a18a;
+  color: #82a3a9;
   font-size: 10px;
   letter-spacing: 0.2px;
 }
@@ -406,7 +406,7 @@ h1 span {
   }
   .video-shade {
     inset: 10% 0 0;
-    background: linear-gradient(transparent, #101710e8);
+    background: linear-gradient(transparent, #0a1a1de8);
   }
   .companion-caption {
     left: 22px;
@@ -478,7 +478,7 @@ h1 span {
 
 .original-animation {
   margin-top: 16px;
-  color: #aab79d;
+  color: #94b9c0;
   font-size: 10px;
   text-align: center;
 }
