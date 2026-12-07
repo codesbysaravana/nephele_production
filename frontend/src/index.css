@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   color: #f3ece0;
-  background: #07070d;
+  background: #0b0807;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -30,7 +30,7 @@ a {
 button:focus-visible,
 a:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #8fd3ff;
+  outline: 3px solid #ffb27a;
   outline-offset: 5px;
 }
 button {
@@ -46,7 +46,7 @@ a {
   text-decoration: none;
 }
 ::selection {
-  background: #8fd3ff;
+  background: #ffb27a;
   color: #1a1410;
 }
 @media (prefers-reduced-motion: reduce) {
