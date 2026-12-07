@@ -1,9 +1,51 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import VoiceOverlay from "./components/VoiceOverlay";
 
 type Route = "home" | "talk";
 const read = (): Route => (location.hash.startsWith("#/talk") ? "talk" : "home");
+
+function Cursor() {
+  const dot = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const root = document.documentElement;
+    let x = 0, y = 0, rx = 0, ry = 0, raf = 0;
+    const move = (e: PointerEvent) => {
+      x = e.clientX;
+      y = e.clientY;
+      root.classList.add("cursor-on");
+      root.classList.toggle(
+        "cursor-hot",
+        !!(e.target as Element | null)?.closest?.("a, button, summary"),
+      );
+      if (dot.current) dot.current.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    const tick = () => {
+      rx += (x - rx) * 0.18;
+      ry += (y - ry) * 0.18;
+      if (ring.current) ring.current.style.transform = `translate(${rx}px, ${ry}px)`;
+      raf = requestAnimationFrame(tick);
+    };
+    const leave = () => root.classList.remove("cursor-on");
+    window.addEventListener("pointermove", move);
+    document.addEventListener("pointerleave", leave);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerleave", leave);
+      cancelAnimationFrame(raf);
+      root.classList.remove("cursor-on", "cursor-hot");
+    };
+  }, []);
+  return (
+    <>
+      <div className="cursor-ring" ref={ring} aria-hidden="true" />
+      <div className="cursor-dot" ref={dot} aria-hidden="true" />
+    </>
+  );
+}
 
 const steps = [
   ["You speak", "Press the button and talk. Nothing is recorded until you do."],
@@ -29,6 +71,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <Cursor />
       <header className="site-header">
         <a className="wordmark" href="#/" aria-label="Nephele home">
           <img src="/nepheleIcon.png" width="32" height="32" alt="" />
