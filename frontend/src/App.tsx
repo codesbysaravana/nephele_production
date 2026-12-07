@@ -5,6 +5,60 @@ import VoiceOverlay from "./components/VoiceOverlay";
 type Route = "home" | "talk";
 const read = (): Route => (location.hash.startsWith("#/talk") ? "talk" : "home");
 
+const phases = [
+  ["idle", "01 / READY", "Ready.", "A quiet room. Press the button when you want to talk."],
+  ["listening", "02 / LISTENING", "She listens.", "Streaming speech-to-text follows you word by word."],
+  ["thinking", "03 / THINKING", "She thinks.", "A moment to put the answer together."],
+  ["speaking", "04 / SPEAKING", "She answers.", "Out loud, and you can cut in at any time."],
+] as const;
+
+function ScrollStage() {
+  const ref = useRef<HTMLElement>(null);
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const on = () => {
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      setP(Math.min(1, Math.max(0, -r.top / total)));
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, []);
+  const i = Math.min(phases.length - 1, Math.floor(p * phases.length));
+  const [key, label, title, text] = phases[i];
+  return (
+    <section
+      className="scroll-stage"
+      ref={ref}
+      aria-label="How a conversation flows"
+      style={{ ["--p" as string]: p }}
+    >
+      <div className={`scroll-sticky phase-${key}`}>
+        <span className="scroll-label">{label}</span>
+        <div className="hero-orb" aria-hidden="true">
+          <span className="orb-ring r1" />
+          <span className="orb-ring r2" />
+          <span className="orb-ring r3" />
+          <span className="orb-core">
+            <img src="/nepheleIcon.png" alt="" width="96" height="96" />
+          </span>
+        </div>
+        <div className="scroll-copy">
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
@@ -108,15 +162,9 @@ export default function App() {
             <a className="cta" href="#/talk">
               Start talking
             </a>
-            <div className="hero-orb" aria-hidden="true">
-              <span className="orb-ring r1" />
-              <span className="orb-ring r2" />
-              <span className="orb-ring r3" />
-              <span className="orb-core">
-                <img src="/nepheleIcon.png" alt="" width="96" height="96" />
-              </span>
-            </div>
           </section>
+
+          <ScrollStage />
 
           <section className="band" aria-labelledby="how">
             <h2 id="how">How it works</h2>
