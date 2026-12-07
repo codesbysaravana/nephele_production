@@ -47,7 +47,7 @@ function ScrollStage() {
           <span className="orb-ring r2" />
           <span className="orb-ring r3" />
           <span className="orb-core">
-            <img src="/nepheleIcon.png" alt="" width="96" height="96" />
+            <span className="bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>
           </span>
         </div>
         <div className="scroll-copy">

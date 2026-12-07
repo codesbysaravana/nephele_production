@@ -54,7 +54,7 @@ try {
   });
   await page.goto("http://127.0.0.1:5173/#/talk");
   await page.getByRole("heading", { name: /Talk with Nephele/ }).waitFor();
-  await page.locator(".companion-art").evaluate((img) => img.decode());
+  await page.locator(".orb-core .bars").evaluate((img) => img.decode());
   await page.screenshot({
     path: "/tmp/nephele-desktop.png",
     fullPage: true,

@@ -142,3 +142,17 @@ main { flex: 1; }
 .phase-speaking .orb-core { box-shadow: 0 0 150px #7b6cffdd; }
 .phase-idle .orb-ring { animation-duration: 7s; }
 .scroll-sticky .orb-ring.r1 { inset: calc(0% - var(--p,0) * 18%); }
+
+/* waveform bars in the orb */
+.bars { display: flex; align-items: center; justify-content: center; gap: 7%; width: 56%; height: 56%; }
+.bars i { display: block; width: 11%; height: 30%; border-radius: 99px; background: #fff; box-shadow: 0 0 14px #ffffff88; transform-origin: center; animation: wave 1.2s ease-in-out infinite; }
+.bars i:nth-child(1) { animation-delay: -.0s; } .bars i:nth-child(2) { animation-delay: -.25s; } .bars i:nth-child(3) { animation-delay: -.5s; } .bars i:nth-child(4) { animation-delay: -.75s; } .bars i:nth-child(5) { animation-delay: -1s; }
+@keyframes wave { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(2.4); } }
+.state-idle .bars i, .phase-idle .bars i { animation: none; transform: scaleY(.5); }
+.state-idle .bars i:nth-child(2n), .phase-idle .bars i:nth-child(2n) { transform: scaleY(.8); }
+.state-idle .bars i:nth-child(3), .phase-idle .bars i:nth-child(3) { transform: scaleY(1.1); }
+.state-connecting .bars i { animation-duration: 1.8s; }
+.state-listening .bars i, .phase-listening .bars i { animation-duration: 1.6s; }
+.state-thinking .bars i, .phase-thinking .bars i { animation-duration: .7s; transform: scaleY(.6); }
+.state-speaking .bars i, .phase-speaking .bars i { animation-duration: .55s; }
+.state-error .bars i { animation: none; transform: scaleY(.4); opacity: .6; }

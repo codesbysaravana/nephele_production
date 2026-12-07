@@ -82,13 +82,7 @@ export default function VoiceOverlay() {
           <span className="orb-ring r2" />
           <span className="orb-ring r3" />
           <span className="orb-core">
-            <img
-              className="companion-art"
-              src="/nepheleIcon.png"
-              alt=""
-              width="96"
-              height="96"
-            />
+            <span className="bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>
           </span>
         </div>
         <div
