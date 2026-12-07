@@ -71,33 +71,94 @@ export default function VoiceOverlay() {
     void session.current.start();
   }
 
-  return (
-    <section className="conversation" aria-label="Talk with Nephele">
-      <div
-        className={`call-status state-${state}`}
-        role="status"
-        aria-live="polite"
-      >
-        <span className="status-dot" />
-        {labels[state]}
-      </div>
-      <h1>
-        A little clarity.
-        <br />
-        <span>A lot more confidence.</span>
-      </h1>
-      <p className="intro">
-        Your placement journey, one conversation at a time. Talk through
-        interviews, resumes, and what comes next.
-      </p>
+  const latest = messages[messages.length - 1];
+  const [showLog, setShowLog] = useState(false);
 
-      <div className="conversation-card">
-        <div className="card-heading">
-          <h2>Your conversation</h2>
-          <span>VOICE / LIVE</span>
+  return (
+    <section className="stage" aria-label="Talk with Nephele">
+      <div className={`orb-wrap state-${state}`}>
+        <div className="orb" aria-hidden="true">
+          <span className="orb-ring r1" />
+          <span className="orb-ring r2" />
+          <span className="orb-ring r3" />
+          <span className="orb-core">
+            <img
+              className="companion-art"
+              src="/nepheleIcon.png"
+              alt=""
+              width="96"
+              height="96"
+            />
+          </span>
         </div>
         <div
-          className="transcript"
+          className={`call-status state-${state}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="status-dot" />
+          {labels[state]}
+        </div>
+      </div>
+
+      <p className="caption" aria-hidden="true">
+        {latest
+          ? latest.text.slice(-180)
+          : active
+            ? "Take your time. I'm here to listen."
+            : "Start with whatever's on your mind."}
+      </p>
+
+      {error && (
+        <p className="call-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="call-controls">
+        <button
+          className={`call-button ${active ? "is-active" : ""}`}
+          onClick={toggle}
+        >
+          {active ? (
+            <span className="stop-icon" aria-hidden="true" />
+          ) : (
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="13" rx="3" fill="currentColor" />
+              <path
+                d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          )}
+          {active
+            ? state === "connecting"
+              ? "Cancel connection"
+              : "End conversation"
+            : state === "error"
+              ? "Try again"
+              : "Start a conversation"}
+        </button>
+        <p className="mic-note">
+          {active
+            ? "Your microphone is on. End the call to turn it off."
+            : "Microphone starts only when you choose."}
+        </p>
+      </div>
+
+      <div className="log-block">
+        <button
+          className="log-toggle"
+          onClick={() => setShowLog((s) => !s)}
+          aria-expanded={showLog}
+        >
+          {showLog ? "Hide transcript" : "Show transcript"}
+        </button>
+        <div
+          className={`transcript ${showLog ? "open" : ""}`}
           ref={transcript}
           role="log"
           aria-label="Conversation transcript"
@@ -115,72 +176,10 @@ export default function VoiceOverlay() {
               </div>
             ))
           ) : (
-            <div className="empty-conversation">
-              <span className="quote-mark" aria-hidden="true">
-                “
-              </span>
-              <p>
-                {active
-                  ? "Take your time. I'm here to listen."
-                  : "Start with whatever's on your mind."}
-              </p>
-              <span>
-                {active
-                  ? "Your conversation will appear here."
-                  : "“How do I introduce myself in an interview?”"}
-              </span>
-            </div>
+            <p className="empty-conversation">
+              Your conversation will appear here.
+            </p>
           )}
-        </div>
-        {error && (
-          <p className="call-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="call-controls">
-          <button
-            className={`call-button ${active ? "is-active" : ""}`}
-            onClick={toggle}
-          >
-            {active ? (
-              <span className="stop-icon" aria-hidden="true" />
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-              >
-                <rect
-                  x="9"
-                  y="2"
-                  width="6"
-                  height="13"
-                  rx="3"
-                  fill="currentColor"
-                />
-                <path
-                  d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            )}
-            {active
-              ? state === "connecting"
-                ? "Cancel connection"
-                : "End conversation"
-              : state === "error"
-                ? "Try again"
-                : "Start a conversation"}
-          </button>
-          <p className="mic-note">
-            {active
-              ? "Your microphone is on. End the call to turn it off."
-              : "Microphone starts only when you choose."}
-          </p>
         </div>
       </div>
       <p className="privacy-note">
