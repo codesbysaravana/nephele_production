@@ -2,6 +2,13 @@
   "name": "frontend",
   "private": true,
   "version": "0.0.0",
+  "description": "Nephele: a real-time voice companion for college placement prep (frontend)",
+  "author": "Saravana Priyan <c.saravanapriyan@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codesbysaravana/nephele_production.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
