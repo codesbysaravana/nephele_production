@@ -184,3 +184,7 @@ main { flex: 1; }
 @keyframes wave { 0%,100% { transform: scaleY(.5); } 50% { transform: scaleY(1.7); } }
 .bars { height: 48%; }
 .cards li { box-shadow: none; }
+.wave { display: none; position: absolute; left: 12%; right: 12%; top: 25%; width: 76%; height: 50%; }
+.state-speaking .wave, .phase-speaking .wave { display: block; }
+.state-speaking .bars, .phase-speaking .bars { display: none; }
+.orb-core { position: relative; }

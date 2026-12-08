@@ -1,3 +1,4 @@
+import { Wave } from "./components/Wave";
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import VoiceOverlay from "./components/VoiceOverlay";
@@ -48,6 +49,7 @@ function ScrollStage() {
           <span className="orb-ring r3" />
           <span className="orb-core">
             <span className="bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+            {key === "speaking" && <Wave />}
           </span>
         </div>
         <div className="scroll-copy">

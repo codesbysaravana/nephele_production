@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { VoiceSession } from "../audio/VoiceSession";
+import { Wave } from "./Wave";
 import type { CallState, VoiceEvent } from "../audio/VoiceSession";
 
 type Message = { role: "user" | "assistant"; text: string };
@@ -83,6 +84,7 @@ export default function VoiceOverlay() {
           <span className="orb-ring r3" />
           <span className="orb-core">
             <span className="bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+            {state === "speaking" && <Wave getLevel={() => session.current?.level ?? 0} />}
           </span>
         </div>
         <div

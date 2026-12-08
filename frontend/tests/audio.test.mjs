@@ -79,6 +79,9 @@ test("playback preserves odd chunk boundaries and stops all scheduled audio", ()
   const context = {
     currentTime: 2,
     destination: {},
+    createAnalyser() {
+      return { fftSize: 0, connect() {}, getByteTimeDomainData() {} };
+    },
     createBuffer(_channels, count, rate) {
       const data = new Float32Array(count);
       buffers.push(data);
