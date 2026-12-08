@@ -156,3 +156,31 @@ main { flex: 1; }
 .state-thinking .bars i, .phase-thinking .bars i { animation-duration: .7s; transform: scaleY(.6); }
 .state-speaking .bars i, .phase-speaking .bars i { animation-duration: .55s; }
 .state-error .bars i { animation: none; transform: scaleY(.4); opacity: .6; }
+
+/* flat pass: solid colors only, no glow, no gradients, no blur */
+.app-shell { background: none; }
+.app-shell::before { display: none; }
+.orb-ring { display: none; }
+.hero h1 em { background: none; color: #ff6a4d; -webkit-text-fill-color: #ff6a4d; }
+.cta, .call-button { background: #ff6a4d; color: #0b0807; }
+.cta:hover { box-shadow: none; transform: none; background: #ff8566; }
+.cta.ghost, .call-button.is-active { background: transparent; color: var(--ink); border: 1px solid #ffffff40; backdrop-filter: none; }
+.cards li, .transcript { background: #15100e; border: 1px solid #ffffff1a; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.site-nav a[aria-current="page"] { background: #ffffff14; backdrop-filter: none; border: 1px solid #ffffff1f; }
+.orb-core, .orb-wrap .orb-core, .scroll-sticky .orb-core { background: #ff6a4d; box-shadow: none; }
+.orb-wrap.state-listening .orb-core, .phase-listening .orb-core { background: #ff9a3c; box-shadow: none; }
+.orb-wrap.state-thinking .orb-core, .phase-thinking .orb-core { background: #d9441f; box-shadow: none; }
+.orb-wrap.state-speaking .orb-core, .phase-speaking .orb-core { background: #ff6a4d; box-shadow: none; }
+.orb-wrap.state-error .orb-core { background: #5a4a44; filter: none; }
+.orb-core { width: 100%; }
+.orb-wrap .orb { width: min(300px, 62vw); }
+.scroll-sticky .hero-orb { width: min(420px, 70vw); height: min(420px, 70vw); }
+.hero-orb { width: 240px; height: 240px; }
+.bars i { background: #0b0807; box-shadow: none; }
+.state-error .bars i { background: #0b0807; }
+.cursor-ring { background: transparent; backdrop-filter: none; border-color: #ff6a4d; }
+.cursor-hot .cursor-ring { background: #ff6a4d33; }
+.scroll-sticky .hero-orb { width: min(300px, 62vw); height: min(300px, 62vw); transform: translateY(-6vh) scale(calc(.85 + var(--p, 0) * .25)); }
+@keyframes wave { 0%,100% { transform: scaleY(.5); } 50% { transform: scaleY(1.7); } }
+.bars { height: 48%; }
+.cards li { box-shadow: none; }
