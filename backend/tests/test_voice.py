@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import unittest
 from types import SimpleNamespace as NS
@@ -105,32 +106,37 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
 
 class MockConnectionTests(unittest.TestCase):
     def test_ready_utterance_and_disconnect_cleanup(self):
-        events = {}
-        finished = []
+        sent = []
         pipelines = []
 
-        class DG:
-            def on(self, event, callback):
-                events[event] = callback
-            async def start(self, options):
-                return True
+        class FakeSTT:
+            """Stands in for the AssemblyAI streaming socket."""
+            def __init__(self):
+                self.queue = asyncio.Queue()
+            async def __aenter__(self):
+                return self
+            async def __aexit__(self, *exc):
+                return False
             async def send(self, data):
-                for sentence, final in [("First segment", False), ("second segment", True)]:
-                    result = NS(channel=NS(alternatives=[NS(transcript=sentence)]), is_final=True, speech_final=final)
-                    await events[voice.LiveTranscriptionEvents.Transcript](self, result=result)
-            async def finish(self):
-                finished.append(True)
+                sent.append(data)
+                if data == b"\x00\x00":
+                    turn = {"type": "Turn", "end_of_turn": True, "transcript": "First segment second segment"}
+                    await self.queue.put(json.dumps(turn))
+            def __aiter__(self):
+                return self
+            async def __anext__(self):
+                return await self.queue.get()
 
-        dg = DG()
         async def pipeline(text, *args):
             pipelines.append(text)
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-not-a-real-key", "DEEPGRAM_API_KEY": "test-not-a-real-key"}), \
-             patch.object(voice, "DeepgramClient", return_value=NS(listen=NS(asyncwebsocket=NS(v=lambda _: dg)))), \
+        env = {"OPENAI_API_KEY": "test-not-a-real-key", "ASSEMBLYAI_API_KEY": "test-not-a-real-key", "DEEPGRAM_API_KEY": "test-not-a-real-key"}
+        with patch.dict(os.environ, env), \
+             patch.object(voice.websockets, "connect", return_value=FakeSTT()), \
              patch.object(voice, "generate_llm_and_tts", side_effect=pipeline):
             with TestClient(app) as client:
                 with client.websocket_connect("/ws/voice", headers={"origin": "http://localhost:5173"}) as ws:
                     self.assertEqual(ws.receive_json(), {"type": "ready"})
                     ws.send_bytes(b"\x00\x00")
                     self.assertEqual(ws.receive_json(), {"type": "user_text", "content": "First segment second segment"})
-        self.assertEqual(finished, [True])
+        self.assertIn(json.dumps({"type": "Terminate"}), sent)
         self.assertEqual(pipelines, ["First segment second segment"])
