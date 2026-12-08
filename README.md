@@ -155,9 +155,8 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. Click **Start a conversation** and grant microphone
-access. The microphone does not start automatically on page load. The blue robot artwork is
-used as the responsive hero; the existing green-face video remains available under
-"View Nephele's original animation" without autoplay or cropping. The previous
+access. The microphone does not start automatically on page load. The hero is a flat coral orb with a waveform that
+reacts to the call state and, while she speaks, to the audio level. The previous
 always-on browser wake-word listener has been removed: browser speech recognition
 was inconsistent and could keep asking for microphone access after a call ended.
 End the conversation to stop all microphone tracks and scheduled playback. Chrome

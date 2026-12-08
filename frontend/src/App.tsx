@@ -130,7 +130,7 @@ export default function App() {
       <Cursor />
       <header className="site-header">
         <a className="wordmark" href="#/" aria-label="Nephele home">
-          <img src="/nepheleIcon.png" width="32" height="32" alt="" />
+          <img src="/logo.svg" width="32" height="32" alt="" />
           nephele<span className="wordmark-dot">.</span>
         </a>
         <nav className="site-nav" aria-label="Main">
