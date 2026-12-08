@@ -5,9 +5,23 @@ export class Playback {
   private sources = new Set<AudioBufferSourceNode>();
   private context: AudioContext;
   private onDrain: () => void;
+  private analyser: AnalyserNode;
+  private samples: Uint8Array<ArrayBuffer>;
   constructor(context: AudioContext, onDrain: () => void = () => {}) {
     this.context = context;
     this.onDrain = onDrain;
+    this.analyser = context.createAnalyser();
+    this.analyser.fftSize = 512;
+    this.analyser.connect(context.destination);
+    this.samples = new Uint8Array(this.analyser.fftSize);
+  }
+
+  /** Current output loudness, 0 to 1. */
+  get level() {
+    this.analyser.getByteTimeDomainData(this.samples);
+    let sum = 0;
+    for (const v of this.samples) sum += (v - 128) * (v - 128);
+    return Math.min(1, Math.sqrt(sum / this.samples.length) / 40);
   }
 
   get isPlaying() {
@@ -31,7 +45,7 @@ export class Playback {
       data[i] = view.getInt16(i * 2, true) / 32768;
     const source = this.context.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.context.destination);
+    source.connect(this.analyser);
     this.sources.add(source);
     source.onended = () => {
       this.sources.delete(source);

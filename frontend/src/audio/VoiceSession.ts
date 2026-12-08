@@ -27,6 +27,10 @@ export class VoiceSession {
     this.onEvent = onEvent;
   }
 
+  get level() {
+    return this.playback?.level ?? 0;
+  }
+
   async start() {
     this.onState("connecting");
     try {
