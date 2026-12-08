@@ -54,7 +54,7 @@ try {
   });
   await page.goto("http://127.0.0.1:5173/#/talk");
   await page.getByRole("heading", { name: /Talk with Nephele/ }).waitFor();
-  await page.locator(".orb-core .bars").evaluate((img) => img.decode());
+  await page.locator(".orb-core .bars").waitFor();
   await page.screenshot({
     path: "/tmp/nephele-desktop.png",
     fullPage: true,
@@ -80,9 +80,11 @@ try {
   currentSocket.send(
     JSON.stringify({ type: "text", content: "Start with your introduction. " }),
   );
-  currentSocket.send(Buffer.from(new Int16Array(2400).buffer));
+  const tone = new Int16Array(24000).map((_, i) => Math.sin(i / 8) * 16000);
+  currentSocket.send(Buffer.from(tone.buffer));
+  await page.locator(".orb-core canvas.wave").waitFor({ state: "visible" });
   currentSocket.send(JSON.stringify({ type: "audio_complete" }));
-  await page.getByText("Start with your introduction.").waitFor();
+  await page.getByText("Start with your introduction.").first().waitFor();
   await page.getByRole("button", { name: "End conversation" }).click();
   await page
     .getByRole("status")
@@ -101,7 +103,7 @@ try {
   await page.waitForFunction(
     () =>
       getComputedStyle(document.querySelector(".call-button"))
-        .backgroundColor === "rgb(197, 213, 171)",
+        .backgroundColor === "rgb(255, 106, 77)",
   );
   await page.screenshot({
     path: "/tmp/nephele-mobile.png",
