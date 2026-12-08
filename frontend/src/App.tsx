@@ -155,7 +155,7 @@ export default function App() {
             <h1>
               A little clarity.
               <br />
-              <em>A lot more confidence.</em>
+              <em>A lot more <span className="script">confidence</span>.</em>
             </h1>
             <p className="intro">
               Talk through interviews, resumes and what comes next. Out loud,

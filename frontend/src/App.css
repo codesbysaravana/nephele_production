@@ -188,3 +188,10 @@ main { flex: 1; }
 .state-speaking .wave, .phase-speaking .wave { display: block; }
 .state-speaking .bars, .phase-speaking .bars { display: none; }
 .orb-core { position: relative; }
+/* thin pass */
+.hero h1, .talk-title, .band h2, .scroll-copy h2 { font-weight: 200; }
+.cards h3, .wordmark { font-weight: 300; }
+.caption, .proof p { font-weight: 300; }
+.cta, .call-button { font-weight: 400; }
+.hero h1 em, .hero h1 em .script { font-style: normal; font-weight: 200; }
+.script { font-family: "Italianno", cursive; font-weight: 400 !important; letter-spacing: 0; font-size: 1.25em; line-height: .8; color: #ff6a4d; }
