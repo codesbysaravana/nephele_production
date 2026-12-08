@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="Nephele, a voice placement companion">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff6b4a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ff6b4a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="360" rx="24" fill="#0b0909"/>
+  <ellipse cx="640" cy="40" rx="520" ry="200" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1279" height="359" rx="24" fill="none" stroke="#2a2422"/>
+  <circle cx="640" cy="92" r="32" fill="#ff6b4a"/>
+  <path d="M622 92 q9 -16 18 0 t18 0" fill="none" stroke="#0b0909" stroke-width="5" stroke-linecap="round"/>
+  <text x="640" y="184" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="64" font-weight="300" fill="#f5efe6" letter-spacing="-1">nephele<tspan fill="#ff6b4a">.</tspan></text>
+  <text x="640" y="236" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#b9b0a6">A real-time voice companion for college placement prep.</text>
+  <text x="640" y="296" text-anchor="middle" font-family="Courier New, monospace" font-size="15" letter-spacing="4" fill="#ff6b4a">SPEAK  ·  LISTEN  ·  INTERRUPT</text>
+  <g fill="#ff6b4a" opacity="0.55">
+    <rect x="120" y="160" width="8" height="40" rx="4"/><rect x="140" y="140" width="8" height="80" rx="4"/><rect x="160" y="170" width="8" height="20" rx="4"/><rect x="180" y="150" width="8" height="60" rx="4"/><rect x="200" y="165" width="8" height="30" rx="4"/>
+    <rect x="1072" y="165" width="8" height="30" rx="4"/><rect x="1092" y="150" width="8" height="60" rx="4"/><rect x="1112" y="170" width="8" height="20" rx="4"/><rect x="1132" y="140" width="8" height="80" rx="4"/><rect x="1152" y="160" width="8" height="40" rx="4"/>
+  </g>
+</svg>

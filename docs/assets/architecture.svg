@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff6b4a"/></marker>
+  </defs>
+  <rect width="1280" height="520" rx="20" fill="#0b0909"/>
+  <rect x="0.5" y="0.5" width="1279" height="519" rx="20" fill="none" stroke="#2a2422"/>
+  <text x="40" y="52" font-family="Courier New, monospace" font-size="14" letter-spacing="3" fill="#ff6b4a">ARCHITECTURE</text>
+
+  <!-- Browser -->
+  <rect x="40" y="130" width="250" height="250" rx="18" fill="#151110" stroke="#3a312e"/>
+  <text x="165" y="170" text-anchor="middle" font-size="20" fill="#f5efe6">Browser</text>
+  <text x="165" y="196" text-anchor="middle" font-size="14" fill="#b9b0a6">React 19 + Vite</text>
+  <text x="165" y="214" text-anchor="middle" font-size="12" fill="#8a8179">hosted on Vercel</text>
+  <text x="165" y="256" text-anchor="middle" font-size="14" fill="#f5efe6">Mic capture, PCM 16 kHz</text>
+  <text x="165" y="282" text-anchor="middle" font-size="14" fill="#f5efe6">Audio playback</text>
+  <text x="165" y="308" text-anchor="middle" font-size="14" fill="#f5efe6">Live transcript</text>
+  <text x="165" y="334" text-anchor="middle" font-size="14" fill="#f5efe6">Barge-in</text>
+
+  <!-- Edge -->
+  <rect x="380" y="130" width="170" height="250" rx="18" fill="#151110" stroke="#3a312e"/>
+  <text x="465" y="170" text-anchor="middle" font-size="20" fill="#f5efe6">Edge</text>
+  <text x="465" y="196" text-anchor="middle" font-size="14" fill="#b9b0a6">Caddy</text>
+  <text x="465" y="256" text-anchor="middle" font-size="14" fill="#f5efe6">HTTPS / WSS</text>
+  <text x="465" y="282" text-anchor="middle" font-size="14" fill="#f5efe6">Auto TLS</text>
+  <text x="465" y="308" text-anchor="middle" font-size="14" fill="#f5efe6">WebSocket proxy</text>
+
+  <!-- Backend -->
+  <rect x="640" y="130" width="260" height="250" rx="18" fill="#1b1311" stroke="#ff6b4a"/>
+  <text x="770" y="170" text-anchor="middle" font-size="20" fill="#f5efe6">Voice backend</text>
+  <text x="770" y="196" text-anchor="middle" font-size="14" fill="#b9b0a6">FastAPI, one WebSocket</text>
+  <text x="770" y="214" text-anchor="middle" font-size="12" fill="#8a8179">AWS Lightsail, Mumbai</text>
+  <text x="770" y="256" text-anchor="middle" font-family="Courier New, monospace" font-size="15" fill="#ff6b4a">/ws/voice</text>
+  <text x="770" y="288" text-anchor="middle" font-size="14" fill="#f5efe6">Sentence-level streaming</text>
+  <text x="770" y="314" text-anchor="middle" font-size="14" fill="#f5efe6">Cancellation on barge-in</text>
+  <text x="770" y="340" text-anchor="middle" font-size="14" fill="#f5efe6">Origin check, 15 min cap</text>
+
+  <!-- Providers -->
+  <rect x="990" y="90" width="250" height="90" rx="14" fill="#151110" stroke="#3a312e"/>
+  <text x="1115" y="126" text-anchor="middle" font-size="18" fill="#f5efe6">AssemblyAI</text>
+  <text x="1115" y="150" text-anchor="middle" font-size="13" fill="#b9b0a6">Speech-to-text, streaming</text>
+  <rect x="990" y="215" width="250" height="90" rx="14" fill="#151110" stroke="#3a312e"/>
+  <text x="1115" y="251" text-anchor="middle" font-size="18" fill="#f5efe6">OpenAI GPT-4o-mini</text>
+  <text x="1115" y="275" text-anchor="middle" font-size="13" fill="#b9b0a6">Replies, token streaming</text>
+  <rect x="990" y="340" width="250" height="90" rx="14" fill="#151110" stroke="#3a312e"/>
+  <text x="1115" y="376" text-anchor="middle" font-size="18" fill="#f5efe6">Deepgram Aura</text>
+  <text x="1115" y="400" text-anchor="middle" font-size="13" fill="#b9b0a6">Text-to-speech, per sentence</text>
+
+  <g stroke="#ff6b4a" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)">
+    <line x1="292" y1="255" x2="378" y2="255"/>
+    <line x1="552" y1="255" x2="638" y2="255"/>
+    <line x1="902" y1="215" x2="988" y2="140"/>
+    <line x1="902" y1="260" x2="988" y2="260"/>
+    <line x1="902" y1="305" x2="988" y2="380"/>
+  </g>
+  <text x="335" y="240" text-anchor="middle" font-size="11" fill="#8a8179">wss</text>
+  <text x="595" y="240" text-anchor="middle" font-size="11" fill="#8a8179">proxy</text>
+  <text x="165" y="470" text-anchor="middle" font-size="12" fill="#8a8179">audio up, transcript and voice down</text>
+</svg>
