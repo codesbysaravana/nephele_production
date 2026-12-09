@@ -21,6 +21,7 @@ import asyncio
 import json
 import logging
 import os
+import time
 from contextlib import suppress
 
 import httpx
@@ -30,6 +31,76 @@ from openai import AsyncOpenAI
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+SESSION_SECONDS = 15 * 60
+
+
+class DailyIpUsage:
+    """Voice seconds used per client IP per UTC day, kept in memory.
+
+    Counts finished sessions plus the elapsed time of sessions still open, so
+    parallel connections from one IP cannot each start with a full allowance.
+    Resets when the server restarts. A limit of 0 or less disables the cap.
+    """
+
+    def __init__(self, daily_seconds, clock=time.time):
+        self.daily_seconds = daily_seconds
+        self.clock = clock
+        self.day = None
+        self.finished = {}
+        self.active = {}
+
+    def _roll(self, now):
+        day = int(now // 86400)
+        if day != self.day:
+            self.day = day
+            self.finished = {}
+            # Sessions that straddle midnight count from the new day on.
+            self.active = {token: (ip, now) for token, (ip, _) in self.active.items()}
+
+    def remaining(self, ip):
+        if self.daily_seconds <= 0:
+            return float("inf")
+        now = self.clock()
+        self._roll(now)
+        running = sum(now - start for who, start in self.active.values() if who == ip)
+        return self.daily_seconds - self.finished.get(ip, 0.0) - running
+
+    def start(self, ip):
+        token = object()
+        now = self.clock()
+        self._roll(now)
+        self.active[token] = (ip, now)
+        return token
+
+    def finish(self, token):
+        now = self.clock()
+        self._roll(now)
+        entry = self.active.pop(token, None)
+        if entry is not None:
+            ip, start = entry
+            self.finished[ip] = self.finished.get(ip, 0.0) + (now - start)
+
+
+def _daily_limit_seconds():
+    try:
+        return int(float(os.getenv("VOICE_DAILY_MINUTES_PER_IP", "30")) * 60)
+    except ValueError:
+        return 30 * 60
+
+
+daily_usage = DailyIpUsage(_daily_limit_seconds())
+
+
+def client_ip(websocket):
+    """Caddy sets X-Forwarded-For to the real peer, so trust it only when the
+    direct peer is the local proxy."""
+    peer = websocket.client.host if websocket.client else "unknown"
+    if peer in ("127.0.0.1", "::1"):
+        forwarded = websocket.headers.get("x-forwarded-for", "")
+        first = forwarded.split(",")[0].strip()
+        if first:
+            return first
+    return peer
 STT_URL = "wss://streaming.assemblyai.com/v3/ws?sample_rate=16000&encoding=pcm_s16le"
 TTS_URL = "https://api.deepgram.com/v1/speak?model=aura-asteria-en&encoding=linear16&sample_rate=24000&container=none"
 SYSTEM_PROMPT = (
@@ -168,6 +239,15 @@ async def voice_websocket(websocket: WebSocket):
         await websocket.close(code=1011)
         return
 
+    ip = client_ip(websocket)
+    allowance = daily_usage.remaining(ip)
+    if allowance <= 0:
+        await websocket.send_json({"type": "error", "message": "Daily voice limit reached. Please try again tomorrow."})
+        await websocket.close(code=1008)
+        return
+    session_seconds = min(SESSION_SECONDS, allowance)
+    usage_token = daily_usage.start(ip)
+
     current_task = None
     current_cancel = asyncio.Event()
     turn_lock = asyncio.Lock()
@@ -253,7 +333,7 @@ async def voice_websocket(websocket: WebSocket):
                 listener = asyncio.create_task(listen())
                 await websocket.send_json({"type": "ready"})
                 # Bounded session length limits abandoned connections, not provider usage quotas.
-                deadline = asyncio.get_running_loop().time() + 15 * 60
+                deadline = asyncio.get_running_loop().time() + session_seconds
                 while True:
                     remaining = deadline - asyncio.get_running_loop().time()
                     if remaining <= 0:
@@ -275,6 +355,7 @@ async def voice_websocket(websocket: WebSocket):
             await websocket.send_json({"type": "error", "message": "Could not connect to the voice service. Please try again."})
             await websocket.close(code=1011)
     finally:
+        daily_usage.finish(usage_token)
         if stt_connection is not None:
             # Ask AssemblyAI to finalize the session before the socket closes.
             with suppress(Exception):
