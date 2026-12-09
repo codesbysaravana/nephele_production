@@ -112,3 +112,48 @@ test("playback preserves odd chunk boundaries and stops all scheduled audio", ()
   assert.ok(sources.every((source) => source.stopped));
   assert.equal(playback.isPlaying, false);
 });
+
+const { healthUrl, isUp, chooseBackend } = await moduleFrom("../src/backend.ts");
+
+const okFetch = (status = 200, body = { status: "ok" }) => async () => ({
+  ok: status >= 200 && status < 300,
+  json: async () => body,
+});
+const hangingFetch = () => (_url, { signal }) =>
+  new Promise((_resolve, reject) =>
+    signal.addEventListener("abort", () => reject(new Error("aborted"))),
+  );
+
+test("health URL is derived from the backend origin", () => {
+  assert.equal(healthUrl("wss://a.example/"), "https://a.example/health");
+  assert.equal(healthUrl("https://a.example/x?y=1"), "https://a.example/x/health");
+});
+
+test("a backend is up only with an ok status and a healthy body", async () => {
+  assert.equal(await isUp("https://a.example", 50, okFetch()), true);
+  assert.equal(await isUp("https://a.example", 50, okFetch(503)), false);
+  assert.equal(await isUp("https://a.example", 50, okFetch(200, { status: "no" })), false);
+  assert.equal(await isUp("https://a.example", 50, hangingFetch()), false);
+});
+
+test("breaker prefers a healthy primary and otherwise uses the fallback", async () => {
+  const calls = [];
+  const fetcher = async (url, init) => {
+    calls.push(url);
+    return url.startsWith("https://primary.example")
+      ? { ok: false, json: async () => ({}) }
+      : okFetch()(url, init);
+  };
+  const down = await chooseBackend("https://primary.example", "https://fallback.example", fetcher);
+  assert.deepEqual(down, { base: "https://fallback.example", usingFallback: true });
+  assert.deepEqual(calls, [
+    "https://primary.example/health",
+    "https://fallback.example/health",
+  ]);
+
+  const up = await chooseBackend("https://primary.example", "https://fallback.example", okFetch());
+  assert.deepEqual(up, { base: "https://primary.example", usingFallback: false });
+
+  const only = await chooseBackend(undefined, "https://fallback.example", okFetch());
+  assert.deepEqual(only, { base: "https://fallback.example", usingFallback: true });
+});

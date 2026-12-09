@@ -1,5 +1,6 @@
 import { Playback } from "./Playback";
 import { voiceUrl } from "../config";
+import { chooseBackend } from "../backend";
 
 export type CallState =
   "idle" | "connecting" | "listening" | "thinking" | "speaking" | "error";
@@ -34,7 +35,6 @@ export class VoiceSession {
   async start() {
     this.onState("connecting");
     try {
-      const url = voiceUrl(import.meta.env.VITE_WS_URL, window.location);
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
         throw new Error(
           "Microphone access needs HTTPS and a supported browser.",
@@ -70,6 +70,14 @@ export class VoiceSession {
       this.worklet = new AudioWorkletNode(this.context, "pcm-processor");
       this.capture.connect(this.worklet);
       this.worklet.connect(this.context.destination);
+      // Chosen after the mic and audio context are ready, so a wait for a sleeping
+      // fallback cannot outlive the click that allows audio to start.
+      const { base } = await chooseBackend(
+        import.meta.env.VITE_WS_PRIMARY_URL,
+        import.meta.env.VITE_WS_URL,
+      );
+      if (!this.active) return;
+      const url = voiceUrl(base, window.location);
       const ws = new WebSocket(url);
       this.socket = ws;
       ws.binaryType = "arraybuffer";
