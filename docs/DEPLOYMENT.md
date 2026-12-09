@@ -76,6 +76,9 @@ Set the public build variable for **Production**:
 
 ```
 VITE_WS_URL=https://YOUR-HOSTNAME
+# Optional preferred backend. Used only while its /health answers within 2 seconds;
+# otherwise VITE_WS_URL is used and woken in the background.
+# VITE_WS_PRIMARY_URL=https://YOUR-PRIMARY-HOST
 ```
 
 - It is an origin, not `/ws/voice`. HTTP(S) origins are converted to WS(S).
